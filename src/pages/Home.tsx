@@ -21,6 +21,7 @@ export function Home () {
     loading,
     totalPages,
     actualPage,
+    query: moviesQuery,
     handleChangePage,
     handleSearch
   } = useMovies()
@@ -42,6 +43,7 @@ export function Home () {
           name='search'
           placeholder='Avengers, The Hulk, Spiderman...'
           className='w-96 p-2 border rounded-l-xl border-r-0'
+          defaultValue={moviesQuery}
           onChange={e => setQuery(e.target.value)}
         />
         <button

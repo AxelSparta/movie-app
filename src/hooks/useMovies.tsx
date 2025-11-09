@@ -80,6 +80,7 @@ export function useMovies () {
     error,
     totalPages,
     actualPage,
+    query,
     handleChangePage,
     handleSearch
   }
