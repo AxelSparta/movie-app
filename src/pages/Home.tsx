@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MovieList } from '../components/MovieList'
 import { Pagination } from '../components/Pagination'
+import { ScrollToTopButton } from '../components/ScrollToTop'
 import { Spinner } from '../components/Spinner'
 import { useDebounce } from '../hooks/useDebounce'
 import { useMovies } from '../hooks/useMovies'
@@ -67,6 +68,7 @@ export function Home () {
           />
         </>
       )}
+      <ScrollToTopButton />
     </>
   )
 }

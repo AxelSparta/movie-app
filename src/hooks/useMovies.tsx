@@ -40,7 +40,6 @@ export function useMovies () {
 
   // Inicializa el estado con los valores de la URL
   useEffect(() => {
-    console.log('USEEFFECT FIRST LOAD')
     const queryFromUrl = searchParams.get('q') || ''
     const pageFromUrl = Number(searchParams.get('page')) || 1
 

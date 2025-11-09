@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { Badge } from '../components/Badge'
 import { Spinner } from '../components/Spinner'
 import { PrevIcon } from '../icons/Prev'
@@ -9,6 +9,8 @@ import type { MovieDetail, MovieVideos } from '../types/types'
 import { NotFoundPage } from './404'
 
 export function MovieDetail () {
+  const navigate = useNavigate()
+
   const [movieDetail, setMovieDetail] = useState<MovieDetail | null>(null)
   const [movieVideos, setMovieVideos] = useState<MovieVideos | null>(null)
   const [loading, setLoading] = useState(true)
@@ -26,12 +28,12 @@ export function MovieDetail () {
       ) : movieDetail ? (
         <main className='container mx-auto p-6'>
           <nav>
-            <NavLink
-              to='/'
+            <button
               className='inline-flex items-center gap-2 hover:underline hover:scale-110 transition-transform mb-6 cursor-pointer'
+              onClick={() => navigate(-1)}
             >
               <PrevIcon /> Volver atrás
-            </NavLink>
+            </button>
           </nav>
           <div className='flex flex-col gap-4 md:flex-row justify-between items-center flex-wrap'>
             <h1 className='text-4xl font-bold'>{movieDetail.title}</h1>
