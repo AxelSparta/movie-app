@@ -4,20 +4,20 @@ import { PrevIcon } from '../icons/Prev'
 export function Pagination ({
   totalPages,
   actualPage,
-  setActualPage
+  handlePageChange
 }: {
   totalPages: number
   actualPage: number
-  setActualPage: React.Dispatch<React.SetStateAction<number>>
+  handlePageChange: (page: number) => void
 }) {
   const goToPrevPage = () => {
     if (actualPage === 1) return
-    setActualPage(prevPage => prevPage - 1)
+    handlePageChange(actualPage - 1)
     window.scrollTo({ top: 500, behavior: 'smooth' })
   }
   const goToNextPage = () => {
     if (actualPage === totalPages) return
-    setActualPage(prevPage => prevPage + 1)
+    handlePageChange(actualPage + 1)
     window.scrollTo({ top: 500, behavior: 'smooth' })
   }
   return (
@@ -26,7 +26,7 @@ export function Pagination ({
         type='button'
         onClick={goToPrevPage}
         disabled={actualPage === 1}
-        className='p-2 border rounded cursor-pointer hover:scale-110 transition-transform'
+        className='p-2 border rounded cursor-pointer active:hover:scale-110 transition-transform disabled:cursor-auto disabled:opacity-50'
       >
         <PrevIcon />
       </button>
@@ -35,7 +35,7 @@ export function Pagination ({
         type='button'
         onClick={goToNextPage}
         disabled={actualPage === totalPages}
-        className='p-2 border rounded cursor-pointer hover:scale-110 transition-transform'
+        className='p-2 border rounded cursor-pointer active:hover:scale-110 transition-transform disabled:cursor-auto disabled:opacity-50'
       >
         <NextIcon />
       </button>
