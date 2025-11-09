@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { fetchMovies } from '../services/movies'
 import type { ErrorMovies, Movie } from '../types/types'
-import { useDebounce } from './useDebounce'
 
 export function useMovies () {
   const [movies, setMovies] = useState<Movie[]>([])
@@ -12,13 +12,14 @@ export function useMovies () {
   })
   const [query, setQuery] = useState('')
   const [actualPage, setActualPage] = useState(1)
-  const debouncedQuery = useDebounce(query, 300)
-  const [totalPages, setTotalPages] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
+
+  const [searchParams, setSearchParams] = useSearchParams()
 
   const searchMovies = useCallback(
-    (page?: number) => {
+    ({ page, query }: { page: number; query: string }) => {
       setLoading(true)
-      fetchMovies(page || actualPage, debouncedQuery)
+      fetchMovies(page ?? actualPage, query ?? '')
         .then(data => {
           if (data.error) {
             setError({
@@ -34,29 +35,53 @@ export function useMovies () {
           setLoading(false)
         })
     },
-    [actualPage, debouncedQuery]
+    [actualPage]
   )
 
+  // Inicializa el estado con los valores de la URL
   useEffect(() => {
-    // En el caso de que se realice una búsqueda, se debe mostrar la página 1
-    setActualPage(1)
-    searchMovies(1)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedQuery])
+    console.log('USEEFFECT FIRST LOAD')
+    const queryFromUrl = searchParams.get('q') || ''
+    const pageFromUrl = Number(searchParams.get('page')) || 1
 
-  useEffect(() => {
-    searchMovies()
+    if (queryFromUrl) setQuery(queryFromUrl)
+    if (pageFromUrl) setActualPage(pageFromUrl)
+
+    searchMovies({ page: pageFromUrl, query: queryFromUrl })
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [actualPage])
+  }, [])
+
+  const handleChangePage = (newPage: number) => {
+    setActualPage(newPage)
+    searchMovies({ page: newPage, query })
+  }
+
+  const handleSearch = (newQuery: string) => {
+    setQuery(newQuery)
+    setActualPage(1)
+    searchMovies({ page: 1, query: newQuery })
+  }
+
+  // Sincroniza los cambios con la URL
+  useEffect(() => {
+    // seteando los parámetros en la URL
+    const params: Record<string, string> = {}
+    if (query) params.q = query
+    if (actualPage) params.page = actualPage.toString()
+
+    setSearchParams(params)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, actualPage])
 
   return {
     movies,
     loading,
     error,
-    query,
-    setQuery,
-    setActualPage,
     totalPages,
-    actualPage
+    actualPage,
+    query,
+    handleChangePage,
+    handleSearch
   }
 }

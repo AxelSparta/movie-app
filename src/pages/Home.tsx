@@ -1,19 +1,31 @@
+import { useEffect, useState } from 'react'
 import { MovieList } from '../components/MovieList'
 import { Pagination } from '../components/Pagination'
 import { Spinner } from '../components/Spinner'
+import { useDebounce } from '../hooks/useDebounce'
 import { useMovies } from '../hooks/useMovies'
 import { SearchIcon } from '../icons/Search'
 
 export function Home () {
+  const [query, setQuery] = useState('')
+  const debounceQuery = useDebounce(query, 300)
+
+  useEffect(() => {
+    handleSearch(debounceQuery)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounceQuery])
+
   const {
     movies,
     error,
     loading,
-    setQuery,
     totalPages,
     actualPage,
-    setActualPage
+    query: moviesQuery,
+    handleChangePage,
+    handleSearch
   } = useMovies()
+
   return (
     <>
       <div className='container p-2 mx-auto'>
@@ -25,16 +37,13 @@ export function Home () {
           </span>
         </h1>
       </div>
-      <form
-        action=''
-        onSubmit={e => e.preventDefault()}
-        className='flex justify-center'
-      >
+      <form onSubmit={e => e.preventDefault()} className='flex justify-center'>
         <input
           type='search'
           name='search'
           placeholder='Avengers, The Hulk, Spiderman...'
           className='w-96 p-2 border rounded-l-xl border-r-0'
+          defaultValue={moviesQuery}
           onChange={e => setQuery(e.target.value)}
         />
         <button
@@ -54,7 +63,7 @@ export function Home () {
           <Pagination
             totalPages={totalPages}
             actualPage={actualPage}
-            setActualPage={setActualPage}
+            handlePageChange={handleChangePage}
           />
         </>
       )}
